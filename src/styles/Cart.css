@@ -1,0 +1,43 @@
+.cart-item {
+    transition: all 0.3s ease;
+    border: 1px solid #e0e0e0;
+}
+
+.cart-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.input-group .form-control {
+    border-left: none;
+    border-right: none;
+}
+
+.input-group .btn {
+    border-color: #dee2e6;
+}
+
+.page-content {
+  padding-top: 80px; /* adjust based on navbar height */
+}
+
+
+/* Sticky order summary on scroll */
+@media (min-width: 992px) {
+    .sticky-top {
+        position: sticky;
+        top: 100px;
+        z-index: 1020;
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .cart-item .card-body {
+        padding: 15px;
+    }
+    
+    .input-group {
+        width: 110px !important;
+    }
+}
