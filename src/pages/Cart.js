@@ -1,24 +1,42 @@
-import { useCart } from '../context/CartContext';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
+import { 
+    removeFromCart, 
+    updateQuantity, 
+    clearCart,
+    selectCartItems,
+    selectCartTotal 
+} from '../redux/slices/cartSlice';
 import '../styles/Cart.css';
 
 function Cart() {
-    const { cartItems, removeFromCart, updateQuantity, getCartTotal, clearCart } = useCart();
+    const dispatch = useDispatch();
     const navigate = useNavigate();
+    
+    const cartItems = useSelector(selectCartItems);
+    const cartTotal = useSelector(selectCartTotal);
+    const { isAuthenticated } = useSelector((state) => state.auth);
 
     const handleCheckout = () => {
         if (cartItems.length === 0) {
             alert('Your cart is empty!');
             return;
         }
-        alert('✓ Order placed successfully! Total: $' + getCartTotal());
-        clearCart();
+
+        if (!isAuthenticated) {
+            alert('Please login to proceed to checkout');
+            navigate('/login');
+            return;
+        }
+
+        alert('✓ Order placed successfully! Total: $' + cartTotal);
+        dispatch(clearCart());
         navigate('/');
     };
 
     if (cartItems.length === 0) {
         return (
-            <div className="container text-center my-5 py-5" >
+            <div className="container text-center my-5 py-5" style={{ paddingTop: '80px' }}>
                 <i className="bi bi-cart-x display-1 text-muted"></i>
                 <h2 className="mt-4">Your Cart is Empty</h2>
                 <p className="text-muted mb-4">Looks like you haven't added anything to your cart yet</p>
@@ -30,9 +48,9 @@ function Cart() {
     }
 
     return (
-        <div className="container my-5 page-content">
-            <h2 className="mb-4" >
-                <i className="bi bi-cart3" ></i> Shopping Cart 
+        <div className="container my-5" style={{ paddingTop: '80px' }}>
+            <h2 className="mb-4">
+                <i className="bi bi-cart3"></i> Shopping Cart 
                 <span className="text-muted fs-5"> ({cartItems.length} items)</span>
             </h2>
 
@@ -76,7 +94,10 @@ function Cart() {
                                                 <div className="input-group" style={{ width: '130px' }}>
                                                     <button 
                                                         className="btn btn-outline-secondary btn-sm"
-                                                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                        onClick={() => dispatch(updateQuantity({ 
+                                                            productId: item.id, 
+                                                            quantity: item.quantity - 1 
+                                                        }))}
                                                         disabled={item.quantity <= 1}
                                                     >
                                                         -
@@ -89,7 +110,10 @@ function Cart() {
                                                     />
                                                     <button 
                                                         className="btn btn-outline-secondary btn-sm"
-                                                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                        onClick={() => dispatch(updateQuantity({ 
+                                                            productId: item.id, 
+                                                            quantity: item.quantity + 1 
+                                                        }))}
                                                     >
                                                         +
                                                     </button>
@@ -100,7 +124,7 @@ function Cart() {
                                                     className="btn btn-danger btn-sm"
                                                     onClick={() => {
                                                         if (window.confirm('Remove this item from cart?')) {
-                                                            removeFromCart(item.id);
+                                                            dispatch(removeFromCart(item.id));
                                                         }
                                                     }}
                                                     title="Remove item"
@@ -121,13 +145,13 @@ function Cart() {
                         </div>
                     ))}
 
-                    {/* Clear Cart Button */}
+                    {/* Action Buttons */}
                     <div className="d-flex justify-content-between align-items-center">
                         <button 
                             className="btn btn-outline-danger"
                             onClick={() => {
                                 if (window.confirm('Are you sure you want to clear the entire cart?')) {
-                                    clearCart();
+                                    dispatch(clearCart());
                                 }
                             }}
                         >
@@ -142,7 +166,7 @@ function Cart() {
 
                 {/* Order Summary Section */}
                 <div className="col-lg-4">
-                    <div className="card shadow-sm sticky-top" style={{ top: '90px' }}>
+                    <div className="card shadow-sm sticky-top" style={{ top: '100px' }}>
                         <div className="card-body">
                             <h5 className="card-title mb-4">
                                 <i className="bi bi-receipt"></i> Order Summary
@@ -150,7 +174,7 @@ function Cart() {
                             
                             <div className="d-flex justify-content-between mb-2">
                                 <span>Subtotal:</span>
-                                <span className="fw-bold">${getCartTotal()}</span>
+                                <span className="fw-bold">${cartTotal}</span>
                             </div>
                             
                             <div className="d-flex justify-content-between mb-2">
@@ -167,7 +191,7 @@ function Cart() {
                             
                             <div className="d-flex justify-content-between mb-4">
                                 <strong className="fs-5">Total:</strong>
-                                <strong className="text-danger fs-4">${getCartTotal()}</strong>
+                                <strong className="text-danger fs-4">${cartTotal}</strong>
                             </div>
 
                             <button 
@@ -176,6 +200,14 @@ function Cart() {
                             >
                                 <i className="bi bi-credit-card"></i> Proceed to Checkout
                             </button>
+
+                            {!isAuthenticated && (
+                                <div className="alert alert-warning py-2">
+                                    <small>
+                                        <i className="bi bi-info-circle"></i> Please login to checkout
+                                    </small>
+                                </div>
+                            )}
 
                             <Link 
                                 to="/products" 

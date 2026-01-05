@@ -1,9 +1,22 @@
-import { Link, NavLink } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout } from '../redux/slices/authSlice';
+import { selectCartCount } from '../redux/slices/cartSlice';
 import '../styles/Navbar.css';
 
 function Navbar() {
-    const { getCartCount } = useCart();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    
+    const cartCount = useSelector(selectCartCount);
+    const { isAuthenticated, user } = useSelector((state) => state.auth);
+
+    const handleLogout = () => {
+        if (window.confirm('Are you sure you want to logout?')) {
+            dispatch(logout());
+            navigate('/');
+        }
+    };
 
     return (
         <nav className="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
@@ -71,13 +84,55 @@ function Navbar() {
                                 to="/cart"
                             >
                                 <i className="bi bi-cart3"></i> Cart
-                                {getCartCount() > 0 && (
+                                {cartCount > 0 && (
                                     <span className="badge bg-danger ms-1">
-                                        {getCartCount()}
+                                        {cartCount}
                                     </span>
                                 )}
                             </NavLink>
                         </li>
+                        
+                        {/* Auth Links */}
+                        {isAuthenticated ? (
+                            <li className="nav-item dropdown">
+                                <a 
+                                    className="nav-link dropdown-toggle" 
+                                    href="#" 
+                                    id="navbarDropdown" 
+                                    role="button" 
+                                    data-bs-toggle="dropdown"
+                                >
+                                    <i className="bi bi-person-circle"></i> {user?.name}
+                                </a>
+                                <ul className="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <Link className="dropdown-item" to="/profile">
+                                            <i className="bi bi-person"></i> Profile
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link className="dropdown-item" to="/orders">
+                                            <i className="bi bi-box"></i> My Orders
+                                        </Link>
+                                    </li>
+                                    <li><hr className="dropdown-divider" /></li>
+                                    <li>
+                                        <button 
+                                            className="dropdown-item text-danger" 
+                                            onClick={handleLogout}
+                                        >
+                                            <i className="bi bi-box-arrow-right"></i> Logout
+                                        </button>
+                                    </li>
+                                </ul>
+                            </li>
+                        ) : (
+                            <li className="nav-item">
+                                <Link to="/login" className="nav-link">
+                                    <i className="bi bi-box-arrow-in-right"></i> Login
+                                </Link>
+                            </li>
+                        )}
                     </ul>
                 </div>
             </div>

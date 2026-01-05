@@ -1,43 +1,29 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchProductById, clearCurrentProduct } from '../redux/slices/productsSlice';
+import { addToCart } from '../redux/slices/cartSlice';
 
 function ProductDetail() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { addToCart } = useCart();
+    const dispatch = useDispatch();
     
-    const [product, setProduct] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const { currentProduct: product, loading, error } = useSelector((state) => state.products);
     const [quantity, setQuantity] = useState(1);
 
     useEffect(() => {
-        fetchProduct();
-    }, [id]);
-
-    const fetchProduct = async () => {
-        try {
-            setLoading(true);
-            const response = await fetch(`https://fakestoreapi.com/products/${id}`);
-            
-            if (!response.ok) {
-                throw new Error('Product not found');
-            }
-            
-            const data = await response.json();
-            setProduct(data);
-            setError(null);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setLoading(false);
-        }
-    };
+        dispatch(fetchProductById(id));
+        
+        // Cleanup when component unmounts
+        return () => {
+            dispatch(clearCurrentProduct());
+        };
+    }, [dispatch, id]);
 
     const handleAddToCart = () => {
         for (let i = 0; i < quantity; i++) {
-            addToCart(product);
+            dispatch(addToCart(product));
         }
         alert(`✓ ${quantity} item(s) added to cart!`);
     };
@@ -49,7 +35,7 @@ function ProductDetail() {
 
     if (loading) {
         return (
-            <div className="container text-center my-5">
+            <div className="container text-center my-5" style={{ paddingTop: '80px' }}>
                 <div className="spinner-border text-primary" role="status">
                     <span className="visually-hidden">Loading...</span>
                 </div>
@@ -60,7 +46,7 @@ function ProductDetail() {
 
     if (error || !product) {
         return (
-            <div className="container text-center my-5">
+            <div className="container text-center my-5" style={{ paddingTop: '80px' }}>
                 <div className="alert alert-danger">
                     <h4>Product not found</h4>
                     <p>{error}</p>
@@ -76,7 +62,7 @@ function ProductDetail() {
     }
 
     return (
-        <div className="container my-5" style={{ paddingTop: '30px' }}>
+        <div className="container my-5" style={{ paddingTop: '80px' }}>
             <button 
                 className="btn btn-outline-secondary mb-4" 
                 onClick={() => navigate(-1)}
@@ -181,7 +167,7 @@ function ProductDetail() {
                 </div>
             </div>
 
-            {/* Related Products Section (Optional) */}
+            {/* Product Details */}
             <div className="mt-5">
                 <h3 className="mb-4">Product Details</h3>
                 <div className="card">

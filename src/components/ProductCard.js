@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
+import { useDispatch } from 'react-redux';
+import { addToCart } from '../redux/slices/cartSlice';
 import '../styles/ProductCard.css';
 
 function ProductCard({ product }) {
-    const { addToCart } = useCart();
+    const dispatch = useDispatch();
 
     const handleAddToCart = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        addToCart(product);
+        dispatch(addToCart(product));
         alert('✓ Product added to cart!');
     };
 
